@@ -1,0 +1,21 @@
+{
+  "name": "Odoo 20 Showcase",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb"
+  },
+  "forwardPorts": [
+    8069
+  ],
+  "portsAttributes": {
+    "8069": {
+      "label": "Odoo 20",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postStartCommand": "docker compose up -d"
+}
