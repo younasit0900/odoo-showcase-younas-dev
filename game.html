@@ -1,210 +1,247 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Run a Company</title>
-<meta name="claude:search" content="A playable Odoo developer portfolio. Visitors run a fictional trading company for five minutes, from a WhatsApp message to lead, quotation, purchase, inspection and delivery, while automations fire. An X-Ray button shows the rule and sample Python code behind each screen. Sky blue and white with an orange van moving along a route. ERP simulator, interactive demo.">
+<meta name="claude:search" content="A playable business simulator. Visitors enter six departments of a fictional trading company, sales, HR, IT helpdesk, marketing, finance and operations, try automated tasks and watch a manager dashboard change. X-Ray shows sample Odoo code. Illustrated navy office building on sky blue with orange actions.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap">
 <style>
 /* VOICE everyday, a game at work
-   IDEA an order travelling a delivery route through a company
-   PICTURE the route band with a moving cart, above the working screens
+   IDEA a company building; every window is a department you walk into
+   PICTURE the building itself, six rooms as buttons
    COLOUR sky field, white, deep ink, orange for the next action
    TYPE Outfit + Inter
-   LAYOUT route and figures on top; workspace left, automation log right; stacked on a phone */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e9f2fb);--sky:light-dark(#4fb3e8,#14507a);--soft:light-dark(#e6f4fc,#12253b);--mut:light-dark(#4b5f77,#a5b9ce);--line:light-dark(#c5dcec,#2b435e);--act:#ff7a1a;--card:light-dark(#fff,#0f1e31);--onsky:light-dark(#10223a,#fff)}
+   LAYOUT title, building, dashboard; inside a room, task left and log right */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e9f2fb);--sky:light-dark(#4fb3e8,#14507a);--on:light-dark(#10223a,#fff);--soft:light-dark(#e6f4fc,#12253b);--mut:light-dark(#4b5f77,#a5b9ce);--line:light-dark(#c5dcec,#2b435e);--card:light-dark(#fff,#0f1e31)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
-p{margin:0}button,input{font:inherit;color:inherit}
-button{min-height:44px;padding:8px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
-button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-button.go{background:var(--act);border-color:var(--act);color:#10223a}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.wrap{max-width:1180px;margin:auto;padding:0 max(16px,3vw)}.mut{color:var(--mut)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+[hidden]{display:none!important}*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}p{margin:0}h1{font-size:clamp(30px,4.5vw,44px)}h2{font-size:28px}h3{font-size:20px}
+button,input,select{font:inherit;color:inherit}button,select{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600}button{cursor:pointer}button:hover{border-color:var(--ink)}button:disabled{opacity:.55;cursor:default}
+button.go{background:#ff7a1a;border-color:#ff7a1a;color:#10223a}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}:focus-visible{outline:3px solid #ff7a1a;outline-offset:2px}
+.wrap{max-width:1180px;margin:auto;padding-inline:max(16px,3vw)}.mut{color:var(--mut)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header{background:var(--sky);color:var(--on);padding-top:20px}.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-bottom:18px}.top button{color:var(--ink)}.top button[aria-pressed=true]{color:var(--bg)}
+.roof{width:min(340px,60%);height:34px;margin:auto;background:#10223a;border-radius:10px 10px 0 0;color:#fff;font:600 17px/34px Outfit,sans-serif;text-align:center}
+.bld{background:#10223a;padding:14px;border-radius:14px 14px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.bld button{display:grid;grid-template-columns:56px 1fr;gap:2px 14px;align-items:center;text-align:left;background:#fff;color:#10223a;border:0;padding:14px;min-height:104px}.bld button:hover{background:#ffe9d6}.bld svg{grid-row:1/3;width:56px;height:56px}.bld b{font:600 20px/1.1 Outfit,sans-serif;align-self:end}.bld small{font-size:14px;font-weight:400;align-self:start;line-height:1.3}
+.dash{padding-block:26px 30px}.figs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin:14px 0 22px}.figs b{display:block;font:600 clamp(19px,2.3vw,26px)/1.2 Outfit,sans-serif;white-space:nowrap}.figs span{font-size:14px;color:var(--mut)}
+.bar{display:grid;grid-template-columns:110px 1fr 28px;gap:12px;align-items:center;margin-top:7px;font-size:15px}.bar i{display:block;height:16px;border-radius:4px;background:var(--soft)}.bar i i{background:var(--sky);transition:width .6s}.bar em{font-style:normal;text-align:right}
+main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;padding-block:22px 36px}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.panel{margin:16px 0;padding:18px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+aside{background:var(--soft);border-radius:14px;padding:20px;align-self:start}#log{list-style:none;margin:10px 0 0;padding:0}#log li{padding:9px 0;border-top:1px solid var(--line);font-size:15px}#log b{display:block}
+.ln{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;padding:9px 0;border-top:1px solid var(--line)}.ln:first-child{border:0}.ln span small{display:block;color:var(--mut);font-size:14px}.tag{padding:3px 10px;border-radius:8px;background:var(--soft);font-size:14px;font-weight:600;white-space:nowrap}.tag.w{background:#ffe2cc;color:#10223a}
+.warn{margin-top:12px;padding:11px 14px;border-radius:10px;background:#ffe2cc;color:#10223a}.ok{margin-top:12px;padding:11px 14px;border-radius:10px;background:#cdeedd;color:#10223a}
+input[type=range]{width:100%;height:44px;accent-color:#ff7a1a}label{font-weight:600;display:block}select{width:100%;margin-top:6px}
+#xray{background:#10223a;color:#e9f2fb;padding:24px 0}#xray p{margin:6px 0 14px}pre{margin:0;overflow-x:auto;background:#081220;border-radius:12px;padding:16px;font:14px/1.6 ui-monospace,Consolas,monospace}
+footer{padding-block:20px 28px;border-top:1px solid var(--line);font-size:14px}
+@media(max-width:820px){.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.bld{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){main{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:1fr 1fr}.bld{gap:8px;padding:8px}.bld button{grid-template-columns:1fr;padding:12px;gap:4px}.bld svg{grid-row:auto;width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<style>
-header{background:var(--sky);color:var(--onsky);padding:20px 0 0}
-.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center}
-h1{font-size:clamp(30px,4.5vw,44px)}header p{font-size:16px}
-.road{position:relative;margin-top:18px;height:118px}
-.road::before{content:"";position:absolute;left:0;right:0;top:62px;height:16px;border-radius:8px;background:#10223a}
-.road::after{content:"";position:absolute;left:8px;right:8px;top:69px;border-top:2px dashed #fff}
-.cart{position:absolute;top:6px;width:84px;margin-left:-42px;transition:left 1s ease-in-out;z-index:1}
-.stops{position:absolute;inset:84px 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:14px}
-.stops .on{font-weight:600;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
-.kpi{background:var(--ink);color:var(--bg);padding:12px 0}
-.kpi dl{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.kpi dt{font-size:14px}.kpi dd{margin:0;font:600 clamp(18px,2.4vw,26px)/1.2 Outfit,sans-serif;white-space:nowrap}
-@media(max-width:600px){.stops span{visibility:hidden;white-space:nowrap}.stops .on{visibility:visible;width:max-content;justify-self:center}.kpi dl{grid-template-columns:1fr 1fr}}
-</style>
-<header><div class="wrap">
-<div class="top"><div><h1>Run a company for 5 minutes</h1><p>Odoo portfolio by Younus Khan. You make the decisions; the automations do the rest.</p></div>
-<div class="row"><button id="xr" aria-pressed="false">X-Ray: see the code</button><button id="rs">Restart</button></div></div>
-<div class="road" aria-hidden="true"><svg class="cart" id="cart" viewBox="0 0 84 70"><path d="M14 10h44l10 26H14z" fill="#fff"/><path d="M34 14h21l7 20H34z" fill="#bfe4f7"/><path d="M8 34h66q6 0 6 8v12H6V38q0-4 2-4z" fill="#ff7a1a"/><path d="M6 47h74v7H6z" fill="#d45c06"/><path d="M10 6h52v6H10z" fill="#10223a"/><path d="M14 10h4v26h-4z" fill="#10223a"/><circle cx="22" cy="56" r="11" fill="#10223a"/><circle cx="22" cy="56" r="5" fill="#fff"/><circle cx="65" cy="56" r="11" fill="#10223a"/><circle cx="65" cy="56" r="5" fill="#fff"/><path d="M76 39h5v6h-5z" fill="#fff3b0"/></svg>
-<div class="stops" id="stops"></div></div></div>
-<div class="kpi"><dl class="wrap"><div><dt>Pipeline</dt><dd id="k1"></dd></div><div><dt>Revenue</dt><dd id="k2"></dd></div><div><dt>Scooters in stock</dt><dd id="k3"></dd></div><div><dt>Automations run</dt><dd id="k4"></dd></div></dl></div>
-</header>
-<style>
-main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;padding-top:26px!important;padding-bottom:36px!important}
-h2{font-size:30px;margin-bottom:6px}h3{font-size:20px}
-.panel{margin:18px 0;padding:20px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
-aside{background:var(--soft);border-radius:14px;padding:20px;align-self:start}
-#log{list-style:none;margin:12px 0 0;padding:0}#log li{padding:10px 0;border-top:1px solid var(--line);font-size:15px}#log b{display:block}#log li.new{animation:pop .5s}
-@keyframes pop{from{transform:translateX(24px);opacity:0}}
-.msg{max-width:34em;padding:10px 14px;border-radius:14px;background:var(--soft);margin:8px 0;width:fit-content}.msg.me{margin-left:auto;background:#cdeedd;color:#10223a}
-.bill{width:100%;border-collapse:collapse;margin-top:14px}.bill td{padding:8px 0;border-top:1px solid var(--line)}.bill td+td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.bill .t td{font:600 22px Outfit,sans-serif}
-label.f{display:block;margin-top:12px;font-weight:600}input[type=range]{width:100%;height:44px;accent-color:var(--act)}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.opts button{text-align:left;padding:14px}.opts small{display:block;font-size:14px;font-weight:400}
-.chk{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.chk:first-child{border:0}.chk button{white-space:nowrap}
-.warn{margin-top:14px;padding:12px 14px;border-radius:10px;background:#ffe2cc;color:#10223a}
-.phone{width:min(300px,100%);margin:auto;border:10px solid #10223a;border-radius:34px;padding:22px 18px;background:var(--bg);color:var(--ink)}.phone button{width:100%;margin-top:12px}
-.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px}.score b{display:block;font:600 30px/1.2 Outfit,sans-serif}
-#xray{background:#10223a;color:#e9f2fb;padding:28px 0}#xray dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 18px;margin:14px 0}#xray dt{font-weight:600}#xray dd{margin:0}
-pre{margin:0;overflow-x:auto;background:#081220;border-radius:12px;padding:18px;font:14px/1.6 ui-monospace,Consolas,monospace}
-footer{padding:26px 0 34px;border-top:1px solid var(--line)}footer p+p{margin-top:8px}
-@media(max-width:640px){main{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section id="xray" hidden><div class="wrap"><h2 id="xt"></h2><dl><dt>When</dt><dd id="xw"></dd><dt>Then</dt><dd id="xd"></dd></dl><pre tabindex="0"><code id="xc"></code></pre></div></section>
-<main class="wrap"><section id="work" aria-live="polite"></section>
-<aside><h3>What the system just did</h3><ul id="log"></ul></aside></main>
-<footer class="wrap"><p><b>Want this for your business?</b> Message Younus where you found this link.</p><p class="mut">This is a simulation, not a live Odoo system. Nova Trading, its people and all figures are fictional. The code is a shortened sample for Odoo 18. Not affiliated with Odoo S.A.</p></footer>
-<script>
-{
-const $=id=>document.getElementById(id),PRICE=9500,LIMIT=10000,sar=n=>'SAR '+Math.round(n).toLocaleString('en-US');
-const names=['Message','Lead','Quotation','Purchase','Inspection','Delivery','Results'];
-const fresh=()=>({s:0,q:3,d:0,ok:false,vendor:null,po:0,days:0,late:false,chk:[1,1,0,1,1],tried:false,trip:0,rate:'',log:[],miss:true});
-let S=fresh(),seen=0;
-const net=()=>S.q*PRICE*(1-S.d/100),short=()=>Math.max(0,S.q-2);
-const fire=(a,b)=>S.log.push([a,b]);
-const checks=['Brakes tested','Battery fully charged','Tyre pressure correct','Lights working','Documents included'];
-const X=[
-['A repeat customer never becomes two leads','A lead is created','Search for an open lead with the same phone. If one exists, note it and archive the copy.',`class CrmLead(models.Model):
-    _inherit = "crm.lead"
+<header><div class="wrap"><div class="top" id="top"></div><div id="home"><div class="roof" aria-hidden="true">Nova Trading</div><div class="bld" id="bld"></div></div></div></header>
+<section id="xray" hidden><div class="wrap"><h2 id="xt"></h2><p id="xd"></p><pre tabindex="0"><code id="xc"></code></pre></div></section>
+<section class="wrap dash" id="dash"></section>
+<main class="wrap" id="room" hidden><section id="work"></section><aside><h3>What the system just did</h3><ul id="log" aria-live="polite"></ul></aside></main>
+<footer class="wrap mut">Simulation, not a live Odoo system. Nova Trading, its people and all figures are fictional. No messages are sent. The code is a shortened sample for Odoo 18. Not affiliated with Odoo S.A.</footer>
+<script>{
+const $=i=>document.getElementById(i),sar=n=>'SAR '+Math.round(n).toLocaleString('en-US');
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const svg=p=>`<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#bfe4f7"/>${p}</svg>`;
+const D={
+sales:['Sales','WhatsApp to delivery',svg('<path d="M12 16q0-4 4-4h24q4 0 4 4v15q0 4-4 4H25l-9 8v-8q-4 0-4-4z" fill="#10223a"/><path d="M19 20h18v3H19zm0 6h12v3H19z" fill="#fff"/>'),[]],
+hr:['HR','Attendance, leave, hiring',svg('<circle cx="28" cy="20" r="9" fill="#ff7a1a"/><path d="M11 47q0-15 17-15t17 15q-7 8-17 8t-17-8z" fill="#10223a"/>'),['att','leave','permit','hire','resign']],
+it:['IT Helpdesk','Tickets and ratings',svg('<path d="M12 31q0-18 16-18t16 18" fill="none" stroke="#10223a" stroke-width="5"/><rect x="8" y="28" width="10" height="15" rx="4" fill="#ff7a1a"/><rect x="38" y="28" width="10" height="15" rx="4" fill="#ff7a1a"/>'),['ticket']],
+mk:['Marketing','SMS and website leads',svg('<path d="M13 24h9l18-11v30L22 32h-9z" fill="#10223a"/><path d="M18 33h7l3 12h-7z" fill="#ff7a1a"/>'),['sms','web']],
+fi:['Finance','Expenses and late invoices',svg('<path d="M16 9h24v38l-4-3-4 3-4-3-4 3-4-3-4 3z" fill="#fff"/><path d="M21 17h14v3H21zm0 7h14v3H21z" fill="#10223a"/><path d="M21 32h8v4h-8z" fill="#ff7a1a"/>'),['exp','inv']],
+op:['Operations','Vehicles, rentals, projects',svg('<path d="M8 20h24v20H8z" fill="#ff7a1a"/><path d="M32 26h9l7 8v6H32z" fill="#10223a"/><circle cx="17" cy="41" r="5" fill="#10223a"/><circle cx="39" cy="41" r="5" fill="#ff7a1a"/>'),['fleet','rent','proj']]};
+const T={att:'Attendance',leave:'Leave',permit:'Work permits',hire:'Hiring',resign:'Resignation',ticket:'Support ticket',sms:'SMS campaign',web:'Website visitors',exp:'Expenses',inv:'Late invoices',fleet:'Vehicles',rent:'Rentals',proj:'Projects'};
+const fresh=()=>({room:'',tab:'',log:{hr:[],it:[],mk:[],fi:[],op:[]},att:0,lv:8,lvOk:0,pm:90,hire:0,res:0,tk:'',tkErr:0,tkS:0,rate:'',open:3,aud:400,sms:0,credit:2000,leads:0,web:0,exp:['','',''],inv:0,fl:[0,1,2],rent:0,proj:'',seq:0});
+let S=Object.assign(fresh(),get('nova')||{});S.room='';
+const fire=(a,b)=>S.log[S.room].push([a,b]);
+const b=(a,t,g,dis)=>`<button data-a="${a}" class="${g?'go':''}" ${dis?'disabled':''}>${t}</button>`;
+const ln=(n,s,r)=>`<div class="ln"><span>${n}${s?`<small>${s}</small>`:''}</span><span class="row">${r}</span></div>`,tag=(t,w)=>`<span class="tag ${w?'w':''}">${t}</span>`,hd=(t,d)=>`<h2>${t}</h2><p class="mut">${d}</p>`,P=x=>`<div class="panel">${x}</div>`;
+const EX=[['Omar','Taxi to customer',85],['Sara','Printer paper',140],['Yusuf','Phone, personal',2400]],FL=['Preparing','Ready','Rented','In service'],HI=['New','Interview','Offer','Hired'],RS=['Not submitted','Waiting for manager','Waiting for HR','Completed'];
+const V={
+att:()=>hd('Close the working day','Some people have a problem. Let the system sort it out.')+P([['Omar','8:02 to 17:00','On time'],['Sara','8:55 to 17:10',S.att?'Late 55 min':'Late'],['Yusuf','8:00 to ?',S.att?'Closed at 17:00':'Forgot to check out'],['Mona','No check-in',S.att?'Absence sent to manager':'No record']].map((e,i)=>ln(e[0],e[1],tag(e[2],i>0&&!S.att))).join(''))+b('att','Close the day',1,S.att),
+leave:()=>hd('Ask for leave','You have 12 days. Try asking for more.')+P(`<label for="lv">Days: <span id="lvv">${S.lv}</span></label><input type="range" id="lv" min="1" max="20" value="${S.lv}">`+(S.lvOk===1?'<div class="ok">Approved. Your calendar and balance are updated.</div>':S.lvOk===2?'<div class="warn">Blocked. You only have 12 days.</div>':''))+b('leave','Send request',1),
+permit:()=>hd('Never miss an expiry date','Drag time forward and watch HR get warned.')+P(`<label for="pm">Sara's work permit ends in <span id="pmv">${S.pm}</span> days</label><input type="range" id="pm" min="0" max="90" value="${90-S.pm}" aria-label="Days passed"><div id="pmm">${pmm()}</div>`),
+hire:()=>hd('Hire a new salesperson','Move Huda through each stage.')+P(HI.map((h,i)=>ln(h,'',i===S.hire?tag('Huda'):i<S.hire?'Done':'')).join('')+(S.hire===3?'<div class="ok">Huda now has an employee file and document folders.</div>':''))+b('hire',S.hire<3?'Move to '+HI[S.hire+1]:'Hired',1,S.hire>2),
+resign:()=>hd('Handle a resignation','No paper forms. Each person sees only their step.')+P(RS.map((h,i)=>ln(h,'',i===S.res?tag('Now',i<3):i<S.res?'Done':'')).join(''))+b('res',['Submit resignation','Approve as manager','Finish HR checklist','Completed'][S.res],1,S.res>2),
+ticket:()=>S.tkS===0?hd('Open a support ticket','First try sending it without a category.')+P(`<b>"My printer is not working"</b><label for="tk" style="margin-top:14px">Category</label><select id="tk">${['','Printer','Computer','Odoo','Email'].map(o=>`<option value="${o}" ${o===S.tk?'selected':''}>${o||'Choose one'}</option>`).join('')}</select>${S.tkErr?'<div class="warn">Please choose a category first.</div>':''}`)+b('tk','Send ticket',1):S.tkS===1?hd('You are IT support now','The ticket reached the right person.')+P(ln('My printer is not working','Category: '+S.tk,tag('In progress',1)))+b('solve','Mark as solved',1):hd('How was the support?','This popup opens for the employee.')+P(S.rate?`<div class="ok">You chose ${S.rate}. The IT dashboard is updated.</div>`:`<div class="row">${['Happy','Okay','Unhappy'].map(r=>b('rate:'+r,r)).join('')}</div>`)+(S.rate?b('tkNew','Open another ticket',1):''),
+sms:()=>hd('Send an SMS campaign','Choose how many customers will get the offer.')+P(`<label for="aud">Customers: <span id="audv">${S.aud}</span></label><input type="range" id="aud" min="100" max="1000" step="100" value="${S.aud}">${ln('SMS credit left','',`<b>${S.credit}</b>`)}${ln('New leads','In this demo, 1 in 50 replies',`<b>${S.leads}</b>`)}${S.credit<S.aud?'<div class="warn">Not enough credit for this campaign.</div>':S.sms?'<div class="ok">Campaign finished. Leads were given to sales.</div>':''}`)+b('sms','Send campaign',1,S.credit<S.aud),
+web:()=>hd('See where visitors come from','Bring in the website figures.')+P([['Google search',420],['Paid ads',260],['Social media',180],['Other sites',90]].map(w=>bar(w[0],S.web?w[1]:0,420)).join('')+(S.web?'<div class="ok">Google search brings the most visitors.</div>':''))+b('web','Run nightly sync',1,S.web),
+exp:()=>hd('Approve employee expenses','Approve what is fair. Refuse what is not.')+P(EX.map((e,i)=>ln(`${e[0]}: ${e[1]}`,sar(e[2]),S.exp[i]?tag(S.exp[i],S.exp[i]==='Refused'):b('ex:'+i+':Approved','Approve',1)+b('ex:'+i+':Refused','Refuse'))).join('')),
+inv:()=>hd('Chase late invoices','The system checks every few days, so nobody has to.')+P([['Palm Resort',12000,18],['City Mall',8400,9],['Blue Hotel',5600,0]].map(v=>ln(v[0],sar(v[1]),tag(v[2]?(S.inv?'Reminder sent':v[2]+' days late'):'Not due yet',v[2]&&!S.inv))).join(''))+b('inv','Run the reminder',1,S.inv),
+fleet:()=>hd('Manage the vehicles','Click a vehicle to move it to its next stage.')+P(['Van 101','Van 102','Van 103'].map((v,i)=>ln(v,'',tag(FL[S.fl[i]],S.fl[i]===3)+b('fl:'+i,'Move on'))).join('')),
+rent:()=>hd('A rental is ending','Blue Hotel must return Van 103 tomorrow.')+P(ln('Van 103, Blue Hotel',['Ends tomorrow','Reminder sent','Extended by 30 days'][S.rent],tag(['Ending','Waiting','Extended'][S.rent],S.rent<2)))+b('rent',['Run the daily check','Customer extends','Done'][S.rent],1,S.rent>1),
+proj:()=>hd('Create a project task','Pick a job. The system fills in the rest.')+P(`<div class="row">${['Logo design','Vehicle branding','Shop sign'].map(x=>b('pj:'+x,x)).join('')}</div>${S.proj?ln('BR-00'+S.seq+' '+S.proj,'Description filled from the template',tag('Assigned to Mona')):''}`)};
+function pmm(){return S.pm<=30?'<div class="warn">Urgent: 30-day warning sent to HR.</div>':S.pm<=60?'<div class="warn">60-day warning sent to HR.</div>':'<p class="mut">No action needed yet.</p>'}
+function bar(n,v,m){return `<div class="bar"><span>${n}</span><i><i style="width:${m?v/m*100:0}%"></i></i><em>${v}</em></div>`}
+const A={
+att(){S.att=1;fire('Forgotten check-out closed','Yusuf was checked out at 17:00.');fire('Absence reported','Mona\'s manager was told.');fire('Daily summary sent','One late, one absent.')},
+leave(){S.lvOk=S.lv>12?2:1;fire(S.lvOk===1?'Leave approved':'Leave blocked',`${S.lv} days requested, 12 available.`)},
+hire(){S.hire++;fire('Candidate moved',`Huda is now at ${HI[S.hire]}.`);if(S.hire===3){fire('Employee created','Her details were copied over.');fire('Folders created','Contract, ID, training and more.')}},
+res(){S.res++;fire(['','Manager notified','HR notified','Access removal requested'][S.res],['','A resignation is waiting.','The manager approved it.','IT was told the last working day.'][S.res])},
+tk(){if(!S.tk){S.tkErr=1;fire('Ticket blocked','A category is required.')}else{S.tkErr=0;S.tkS=1;S.open++;fire('Ticket assigned',`Sent to the ${S.tk} expert.`)}},
+solve(){S.tkS=2;S.open--;fire('Ticket closed','The employee was told.');fire('Rating popup opened','Feedback is asked for every ticket.')},
+rate(r){S.rate=r;fire('Rating saved',`${r} was added to the dashboard.`)},tkNew(){S.tk='';S.tkS=0;S.rate=''},
+sms(){if(S.credit<S.aud)return;S.credit-=S.aud;S.sms=1;S.leads+=S.aud/50;fire('Campaign sent',`${S.aud} simulated messages.`);fire('Leads created',`${S.aud/50} added and tagged with the campaign.`);fire('Credit updated',`${S.credit} left.`)},
+web(){S.web=1;fire('Visitor figures synced','950 visits added to the dashboard.')},
+ex(i,v){S.exp[i]=v;fire('Expense '+v.toLowerCase(),`${EX[i][0]} was told.`);if(v==='Approved')fire('Finance notified',`${sar(EX[i][2])} is ready to pay.`)},
+inv(){S.inv=1;fire('Late invoices found','2 invoices, '+sar(20400)+'.');fire('Salespeople reminded','Each got a list of their own customers.')},
+fl(i){S.fl[i]=(S.fl[i]+1)%4;fire('Stage history saved',`Van 10${+i+1} is now ${FL[S.fl[i]].toLowerCase()}.`)},
+rent(){S.rent++;fire(S.rent===1?'Return reminder sent':'Rental extended',S.rent===1?'Blue Hotel was reminded.':'A new end date was set.')},
+pj(x){S.proj=x;S.seq++;fire('Task numbered','It became BR-00'+S.seq+'.');fire('Task assigned','Mona was notified.')},
+go(k){if(k==='sales'){location.href='sales.html';return}S.room=k;S.tab=D[k]?D[k][3][0]:'';if(!k)$('xray').hidden=true},tab(k){S.tab=k},
+reset(){S=fresh();try{localStorage.removeItem('nova-sales')}catch(e){}$('xray').hidden=true},x(){$('xray').hidden=!$('xray').hidden}};
+const M=(c,m,body)=>`class ${c}(models.Model):\n    _inherit = "${m}"\n\n${body}`;
+const X={
+att:['Forgotten check-outs close themselves','Every night, find open records from earlier days and close them.',M('HrAttendance','hr.attendance',`    @api.model
+    def _cron_close_forgotten(self):
+        today = fields.Datetime.now().replace(hour=0, minute=0, second=0)
+        forgotten = self.search([
+            ("check_out", "=", False),
+            ("check_in", "<", today),
+        ])
+        for record in forgotten:
+            record.check_out = record.check_in + timedelta(hours=9)`)],
+leave:['Long leave is stopped early','When a request is saved, refuse more than the allowed days.',M('HrLeave','hr.leave',`    @api.constrains("number_of_days")
+    def _check_maximum(self):
+        for leave in self:
+            if leave.number_of_days > 12:
+                raise ValidationError(_("Only 12 days are available."))`)],
+permit:['Permits are watched every day','At 60 and 30 days before expiry, create a task for HR.',M('HrEmployee','hr.employee',`    @api.model
+    def _cron_permit_alerts(self):
+        today = fields.Date.today()
+        for days in (60, 30):
+            expiring = self.search([
+                ("work_permit_expiration_date", "=", today + timedelta(days=days)),
+            ])
+            for employee in expiring:
+                employee.activity_schedule(
+                    "mail.mail_activity_data_todo",
+                    summary=_("Permit ends in %s days", days),
+                    user_id=employee.hr_responsible_id.id or self.env.uid,
+                )`)],
+hire:['New employees get their folders','When an employee is created, make their document folders.',M('HrEmployee','hr.employee',`    @api.model_create_multi
+    def create(self, vals_list):
+        employees = super().create(vals_list)
+        for employee in employees:
+            for name in ("Contract", "ID", "Training"):
+                self.env["demo.folder"].create({
+                    "name": name,
+                    "employee_id": employee.id,
+                })
+        return employees`)],
+resign:['Each person sees only their step','A manager can approve only their own team.',`class Resignation(models.Model):
+    _name = "demo.resignation"
+    _inherit = ["mail.thread"]
+    _description = "Resignation Request"
+
+    employee_id = fields.Many2one("hr.employee", required=True)
+    state = fields.Selection([
+        ("draft", "Draft"), ("manager", "Manager"),
+        ("hr", "HR"), ("done", "Done"),
+    ], default="draft", tracking=True)
+
+    def action_manager_approve(self):
+        for request in self:
+            if request.employee_id.parent_id.user_id != self.env.user:
+                raise AccessError(_("Only the manager can approve."))
+            request.state = "hr"`],
+ticket:['A ticket needs a category','Stop the ticket from closing without a tag.',M('HelpdeskTicket','helpdesk.ticket',`    @api.constrains("tag_ids", "stage_id")
+    def _check_category(self):
+        for ticket in self:
+            if ticket.stage_id.fold and not ticket.tag_ids:
+                raise ValidationError(_("Please choose a category."))`)],
+sms:['Leads remember their campaign','When a lead comes from SMS, set this month\'s campaign.',M('CrmLead','crm.lead',`    @api.model_create_multi
+    def create(self, vals_list):
+        leads = super().create(vals_list)
+        name = fields.Date.today().strftime("SMS %B %Y")
+        for lead in leads.filtered(lambda l: l.source_id.name == "SMS"):
+            campaign = self.env["utm.campaign"].search(
+                [("name", "=", name)], limit=1
+            ) or self.env["utm.campaign"].create({"name": name})
+            lead.campaign_id = campaign
+        return leads`)],
+web:['Website figures arrive overnight','Each night, fetch yesterday\'s visits and save them.',`class VisitorStat(models.Model):
+    _name = "demo.visitor.stat"
+    _description = "Website Visitors"
+
+    date = fields.Date(required=True)
+    source = fields.Char(required=True)
+    visits = fields.Integer()
+
+    @api.model
+    def _cron_sync(self):
+        day = fields.Date.today() - timedelta(days=1)
+        self.search([("date", "=", day)]).unlink()
+        for source, visits in self._fetch_from_analytics(day):
+            self.create({"date": day, "source": source, "visits": visits})`],
+exp:['Finance hears at once','When a report is approved, create a task for finance.',M('HrExpenseSheet','hr.expense.sheet',`    def action_approve_expense_sheets(self):
+        res = super().action_approve_expense_sheets()
+        finance = self.env.ref("account.group_account_manager").users[:1]
+        for sheet in self:
+            sheet.activity_schedule(
+                "mail.mail_activity_data_todo",
+                summary=_("Expense ready to post"),
+                user_id=finance.id or self.env.uid,
+            )
+        return res`)],
+inv:['Late invoices are never forgotten','Every few days, remind each salesperson of unpaid invoices.',M('AccountMove','account.move',`    @api.model
+    def _cron_remind_overdue(self):
+        overdue = self.search([
+            ("move_type", "=", "out_invoice"),
+            ("state", "=", "posted"),
+            ("payment_state", "in", ("not_paid", "partial")),
+            ("invoice_date_due", "<", fields.Date.today()),
+        ])
+        for invoice in overdue.filtered("invoice_user_id"):
+            invoice.activity_schedule(
+                "mail.mail_activity_data_call",
+                summary=_("Overdue invoice"),
+                user_id=invoice.invoice_user_id.id,
+            )`)],
+fleet:['Every vehicle has a history','When the stage changes, record what it became and when.',M('FleetVehicle','fleet.vehicle',`    def write(self, vals):
+        res = super().write(vals)
+        if "state_id" in vals:
+            self.env["demo.vehicle.history"].create([{
+                "vehicle_id": vehicle.id,
+                "state_id": vehicle.state_id.id,
+                "date": fields.Datetime.now(),
+            } for vehicle in self])
+        return res`)],
+rent:['Rentals remind customers','Each day, email customers whose rental ends tomorrow.',M('SaleOrder','sale.order',`    @api.model
+    def _cron_rental_reminder(self):
+        start = fields.Datetime.now() + timedelta(days=1)
+        ending = self.search([
+            ("is_rental_order", "=", True),
+            ("rental_return_date", ">=", start),
+            ("rental_return_date", "<", start + timedelta(days=1)),
+        ])
+        template = self.env.ref("demo.mail_rental_ending")
+        for order in ending:
+            template.send_mail(order.id)`)],
+proj:['Tasks number themselves','When a branding task is created, give it the next number.',M('ProjectTask','project.task',`    reference = fields.Char(readonly=True, copy=False)
 
     @api.model_create_multi
     def create(self, vals_list):
-        leads = super().create(vals_list)
-        for lead in leads.filtered("phone"):
-            older = self.search([
-                ("id", "!=", lead.id),
-                ("phone", "=", lead.phone),
-                ("stage_id.is_won", "=", False),
-            ], limit=1)
-            if older:
-                lead.message_post(body=_("Duplicate of %s", older.name))
-                lead.active = False
-        return leads`],
-['A missed call always gets a call back','A call changes to missed','Schedule a call-back activity for the salesperson.',`class VoipCall(models.Model):
-    _inherit = "voip.call"
-
-    def write(self, vals):
-        res = super().write(vals)
-        if vals.get("state") == "missed":
-            for call in self.filtered("partner_id"):
-                call.partner_id.activity_schedule(
-                    "mail.mail_activity_data_call",
-                    summary=_("Call back"),
-                    user_id=call.user_id.id,
-                )
-        return res`],
-['Big discounts need a manager','Someone confirms an order','If any line is discounted above 15%, only a sales manager may continue.',`class SaleOrder(models.Model):
-    _inherit = "sale.order"
-
-    def action_confirm(self):
-        manager = self.env.user.has_group("sales_team.group_sale_manager")
-        for order in self:
-            if not manager and any(l.discount > 15 for l in order.order_line):
-                raise UserError(_("Discounts above 15% need a manager."))
-        return super().action_confirm()`],
-['Small purchases approve themselves','A purchase order waits for approval','Below SAR 10,000, approve it at once. Above, leave it for the manager.',`LIMIT = 10000
-
-class PurchaseOrder(models.Model):
-    _inherit = "purchase.order"
-
-    def button_confirm(self):
-        res = super().button_confirm()
-        small = self.filtered(
-            lambda o: o.state == "to approve" and o.amount_total < LIMIT
-        )
-        small.button_approve(force=True)
-        return res`],
-['A faulty scooter cannot pass inspection','An inspector presses Pass','Block it while any required point is marked No.',`class QualityCheck(models.Model):
-    _inherit = "quality.check"
-
-    point_ids = fields.One2many("demo.inspection.point", "check_id")
-
-    def do_pass(self):
-        for check in self:
-            failed = check.point_ids.filtered(
-                lambda p: p.required and p.answer == "no"
+        for vals in vals_list:
+            vals["reference"] = self.env["ir.sequence"].next_by_code(
+                "demo.branding.task"
             )
-            if failed:
-                raise UserError(_("Fix first: %s", ", ".join(failed.mapped("name"))))
-        return super().do_pass()`],
-['Delivery time is recorded, not typed','A delivery is completed','Save the exact time it was done.',`class StockPicking(models.Model):
-    _inherit = "stock.picking"
-
-    delivered_on = fields.Datetime(readonly=True, copy=False)
-
-    def _action_done(self):
-        res = super()._action_done()
-        done = self.filtered(
-            lambda p: p.picking_type_code == "outgoing" and p.state == "done"
-        )
-        done.delivered_on = fields.Datetime.now()
-        return res`],
-['Every rating reaches the dashboard','The customer picks a rating','Check the choice, confirm the ticket is theirs, and store it.',`class TicketRating(http.Controller):
-
-    @http.route("/demo/rate", type="json", auth="user")
-    def rate(self, ticket_id, score):
-        if score not in ("happy", "okay", "unhappy"):
-            raise ValidationError(_("Unknown rating"))
-        ticket = request.env["helpdesk.ticket"].search([
-            ("id", "=", ticket_id),
-            ("partner_id", "=", request.env.user.partner_id.id),
-        ], limit=1)
-        if not ticket:
-            raise AccessError(_("Not your ticket"))
-        ticket.sudo().x_rating = score
-        return {"saved": True}`]];
-const btn=(a,t,go,p)=>`<button data-a="${a}" ${go?'class="go"':''} ${p===undefined?'':`aria-pressed="${p}"`}>${t}</button>`;
-const bill=()=>`<table class="bill"><tr><td>${S.q} × electric scooter</td><td>${sar(S.q*PRICE)}</td></tr><tr><td>Discount ${S.d}%</td><td>−${sar(S.q*PRICE*S.d/100)}</td></tr><tr><td>VAT 15%</td><td>${sar(net()*.15)}</td></tr><tr class="t"><td>Total</td><td>${sar(net()*1.15)}</td></tr></table>${S.d>15&&!S.ok?'<div class="warn">Discounts above 15% need a manager.</div>':''}`;
-const qBtn=()=>S.d>15&&!S.ok?btn('mgr','Approve as manager',1):btn('send','Send by WhatsApp and confirm',1);
-const V=[
-()=>`<h2>A customer just messaged you</h2><p class="mut">Nova Trading sells electric scooters. Choose your reply.</p><div class="panel"><b>Layla, Palm Resort</b><p class="msg">Hi! We need 3 electric scooters for our guests. Can you send a price?</p></div><div class="row">${btn('r1','Of course, preparing it now',1)}${btn('r2','Can I call you first?')}</div>`,
-()=>`<h2>The message became a lead</h2><p class="mut">No typing needed. But Layla just called and nobody answered.</p><div class="panel"><h3>Palm Resort: 3 electric scooters</h3><table class="bill"><tr><td>Expected revenue</td><td>${sar(3*PRICE)}</td></tr><tr><td>Source</td><td>WhatsApp</td></tr><tr><td>Next activity</td><td>Call back Layla</td></tr></table></div><div class="row">${btn('call','Call Layla back',1)}${btn('skip','Skip the call')}</div>`,
-()=>`<h2>Make the quotation</h2><p class="mut">Move the sliders. Try a discount above 15%.</p><div class="panel"><label class="f" for="q">Scooters: <span id="qv">${S.q}</span></label><input id="q" type="range" min="1" max="6" value="${S.q}"><label class="f" for="d">Discount: <span id="dv">${S.d}</span>%</label><input id="d" type="range" min="0" max="25" value="${S.d}"><div id="bill">${bill()}</div></div><div class="row" id="qb">${qBtn()}</div>`,
-()=>short()?`<h2>You sold ${S.q}, but only have 2</h2><p class="mut">Buy ${short()} more. Orders below ${sar(LIMIT)} approve themselves.</p><div class="panel"><div class="opts"><button data-a="v1" aria-pressed="${S.vendor==='Local'}">Local vendor<small>${sar(short()*7000)}, arrives in 21 days</small></button><button data-a="v2" aria-pressed="${S.vendor==='Overseas'}">Overseas vendor<small>${sar(short()*5800)}, arrives in 45 days</small></button></div>${S.vendor&&S.po>=LIMIT?`<div class="warn">${sar(S.po)} is not below the limit. A manager must approve.</div>`:''}</div>${S.vendor?btn('buy',S.po>=LIMIT?'Approve as manager':'Place the order',1):'<p>Pick a vendor.</p>'}`:`<h2>You have enough stock</h2><p class="mut">The stock is in the warehouse, so there is nothing to buy.</p><div class="panel"><p>${S.q} of 2 scooters reserved for Palm Resort.</p></div>${btn('buy','Prepare the delivery',1)}`,
-()=>`<h2>Inspect before delivery</h2><p class="mut">One point is marked No. Try to pass it anyway.</p><div class="panel">${checks.map((c,i)=>`<div class="chk"><span>${c}</span>${btn('c'+i,S.chk[i]?'Yes':'No, fix it',!S.chk[i])}</div>`).join('')}${S.tried&&S.chk.includes(0)?`<div class="warn">Blocked. Fix first: ${checks.filter((c,i)=>!S.chk[i]).join(', ')}.</div>`:''}</div>${btn('pass','Pass inspection',1)}`,
-()=>`<h2>You are the driver now</h2><p class="mut">This is the driver's phone screen.</p><div class="panel"><div class="phone"><h3>Palm Resort</h3><p class="mut">${S.q} electric scooter${S.q>1?'s':''}</p><p style="margin-top:12px">${['Ready to leave','On the way','Arrived at customer'][S.trip]}</p>${btn('trip',['Start trip','I have arrived','Customer signed'][S.trip],1)}</div></div>`,
-()=>{const cost=Math.min(S.q,2)*6500+S.po;return `<h2>Order complete. Here is your result</h2><p class="mut">Every figure comes from the choices you made.</p><div class="panel"><div class="score"><div><b>${sar(net())}</b>Revenue before VAT</div><div><b>${sar(net()-cost)}</b>Profit</div><div><b>${S.days} days</b>Wait for stock</div><div><b>${S.log.length}</b>Automations run</div></div></div>${S.rate?`<p><b>Layla's rating: ${S.rate}.</b> It was sent to the service dashboard.</p>`:`<p style="margin-bottom:10px"><b>As the customer, rate the service:</b></p><div class="row">${['Happy','Okay','Unhappy'].map(r=>btn('rate'+r,r)).join('')}</div>`}<div class="row" style="margin-top:18px">${btn('again','Play again',1)}${btn('xray','See the code')}</div>`}];
-const kpis=()=>{$('k1').textContent=sar(S.s===0||S.s>2?0:S.s===1?3*PRICE:net());$('k2').textContent=sar(S.s>2?net():0);$('k3').textContent=S.s>5?0:S.s>3?S.q>2?S.q:2:2;if(S.s>5)$('k3').textContent=Math.max(0,2-S.q);$('k4').textContent=S.log.length};
-const draw=()=>{$('work').innerHTML=V[S.s]();kpis();
- $('cart').style.left=`max(42px,min(100% - 42px,${(S.s+.5)/7*100}%))`;
- $('stops').innerHTML=names.map((n,i)=>`<span class="${i===S.s?'on':''}">${n}</span>`).join('');
- $('log').innerHTML=S.log.length?S.log.map((l,i)=>`<li class="${i>=seen?'new':''}"><b>${l[0]}</b>${l[1]}</li>`).reverse().join(''):'<li>Nothing yet. Reply to the customer and watch this list.</li>';seen=S.log.length;
- const x=X[S.s];$('xt').textContent=x[0];$('xw').textContent=x[1];$('xd').textContent=x[2];$('xc').textContent=x[3]};
-const xray=()=>{const on=$('xray').hidden;$('xray').hidden=!on;$('xr').setAttribute('aria-pressed',on);$('xr').textContent=on?'Close X-Ray':'X-Ray: see the code';if(on)$('xray').scrollIntoView({block:'nearest'})};
-const reset=()=>{S=fresh();seen=0;draw();scrollTo(0,0)};
-const A={
- r1(){fire('Lead created','From the WhatsApp message, with phone and name filled in.');fire('Duplicate check passed','No open lead has this phone number.');fire('Campaign set','Tagged with this month\'s WhatsApp campaign.');fire('Call-back scheduled','A missed call created a task for sales.');S.s=1},
- call(){fire('Call logged','The call was saved on the lead.');fire('Lead qualified','Moved to the quotation stage.');S.s=2},
- skip(){fire('Overdue call-back escalated','The sales manager was told about the skipped call.');S.s=2},
- mgr(){S.ok=true;fire('Discount approved',`${S.d}% was approved by the manager.`)},
- send(){fire('Quotation marked as sent','Sending it by WhatsApp changed the status.');fire('Expected revenue updated',`The lead now shows ${sar(net())}.`);S.s=3},
- v1(){S.vendor='Local';S.po=short()*7000;S.days=21},v2(){S.vendor='Overseas';S.po=short()*5800;S.days=45},
- buy(){if(short()){fire(S.po<LIMIT?'Purchase auto-approved':'Manager approval recorded',`${sar(S.po)} from the ${S.vendor.toLowerCase()} vendor.`);fire('Arrival date set',`${S.vendor} orders get ${S.days} days.`);fire('Finance notified','The team can see the confirmed order.')}else fire('Stock reserved',`${S.q} in the warehouse.`);S.s=4},
- pass(){if(S.chk.includes(0)){if(!S.tried)fire('Inspection blocked','A required point is marked No.');S.tried=true}else{fire('Inspection passed','The scooters are cleared for delivery.');S.s=5}},
- trip(){if(S.trip<2){S.trip++;if(S.trip===1)fire('Customer notified','Layla was told the driver is on the way.')}else{fire('Delivery time recorded','Saved when the customer signed.');fire('Invoice prepared',`${sar(net()*1.15)} including VAT.`);S.s=6}},
- again:reset,xray};
-A.r2=A.r1;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,s=S.s;
- if(a==='again'||a==='xray')return A[a]();
- if(/^c\d$/.test(a))S.chk[a[1]]=1;else if(a.startsWith('rate')){S.rate=a.slice(4);fire('Rating saved',S.rate+' was added to the dashboard.')}else A[a]();
- draw();if(S.s!==s&&$('xray').hidden)$('work').scrollIntoView({block:'nearest'})});
-document.addEventListener('input',e=>{const t=e.target;if(t.id!=='q'&&t.id!=='d')return;S[t.id]=+t.value;S.ok=false;$(t.id+'v').textContent=t.value;$('bill').innerHTML=bill();$('qb').innerHTML=qBtn();kpis()});
-$('xr').onclick=xray;$('rs').onclick=reset;
-window.claude?.hot?.snapshot?.(()=>S);
-const start=d=>{if(d&&d.log)S=d;seen=S.log.length;draw()};
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
-}
-</script></body></html>
+        return super().create(vals_list)`)]};
+const dash=()=>{const s=get('nova-sales')||{rev:0,autos:0},rows=Object.keys(D).map(k=>[D[k][0],k==='sales'?s.autos:S.log[k].length]),m=Math.max(1,...rows.map(r=>r[1]));
+ const f=[[sar(s.rev),'Sales revenue'],[String(S.open),'Open IT tickets'],[String(S.leads),'New leads'],[String(S.exp.filter(x=>!x).length),'Expenses waiting'],[S.inv?'0':'2','Late invoices to chase'],[String(S.fl.filter(x=>x===1).length),'Vehicles ready']];
+ $('dash').innerHTML=`<h2>Manager dashboard</h2><p class="mut">Enter a department, make changes, then come back here.</p><div class="figs">${f.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div><h3>Automations run so far</h3>${rows.map(r=>bar(r[0],r[1],m)).join('')}`};
+const draw=()=>{const h=!S.room;$('home').hidden=$('dash').hidden=false;$('home').hidden=$('dash').hidden=!h;$('room').hidden=h;
+ $('top').innerHTML=h?`<div><h1>Run a company</h1><p>Odoo portfolio by Younus Khan. Choose a department and try it.</p></div>${b('reset','Start over')}`:`<div><button data-a="go:">← All departments</button><h1 style="margin-top:10px">${D[S.room][0]}</h1></div><button data-a="x" aria-pressed="${!$('xray').hidden}">${$('xray').hidden?'X-Ray: see the code':'Close X-Ray'}</button>`;
+ if(h){$('bld').innerHTML=Object.keys(D).map(k=>`<button data-a="go:${k}">${D[k][2]}<b>${D[k][0]}</b><small>${D[k][1]}</small></button>`).join('');dash()}
+ else{const t=D[S.room][3],l=S.log[S.room],x=X[S.tab];$('work').innerHTML=(t.length>1?`<div class="tabs">${t.map(k=>`<button data-a="tab:${k}" aria-pressed="${k===S.tab}">${T[k]}</button>`).join('')}</div>`:'')+V[S.tab]();
+ $('log').innerHTML=l.length?l.slice(-8).reverse().map(e=>`<li><b>${e[0]}</b>${e[1]}</li>`).join(''):'<li>Nothing yet. Try the task and watch this list.</li>';$('xt').textContent=x[0];$('xd').textContent=x[1];$('xc').textContent=x[2]}
+ put('nova',S)};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const [a,...r]=t.dataset.a.split(':');A[a](...r);draw();if(a==='go'||a==='x')scrollTo(0,0)});
+document.addEventListener('input',e=>{const t=e.target,v=t.value;if(t.id==='tk'){S.tk=v}
+ else if(t.id==='lv'){S.lv=+v;S.lvOk=0;$('lvv').textContent=v}
+ else if(t.id==='aud'){S.aud=+v;$('audv').textContent=v}
+ else if(t.id==='pm'){const o=S.pm;S.pm=90-v;$('pmv').textContent=S.pm;$('pmm').innerHTML=pmm();let n=0;for(const d of [60,30])if(o>d&&S.pm<=d){fire(d+'-day warning sent','HR was told about Sara\'s permit.');n=1}if(n)$('log').innerHTML=S.log.hr.slice(-8).reverse().map(x=>`<li><b>${x[0]}</b>${x[1]}</li>`).join('')}
+ else return;put('nova',S)});
+document.addEventListener('change',e=>{if(e.target.id==='aud')draw()});
+draw();
+}</script></body></html>

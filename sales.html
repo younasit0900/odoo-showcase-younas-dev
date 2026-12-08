@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sales Department</title>
+<meta name="claude:search" content="A playable Odoo developer portfolio. Visitors run a fictional trading company for five minutes, from a WhatsApp message to lead, quotation, purchase, inspection and delivery, while automations fire. An X-Ray button shows the rule and sample Python code behind each screen. Sky blue and white with an orange van moving along a route. ERP simulator, interactive demo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap">
+<style>
+/* VOICE everyday, a game at work
+   IDEA an order travelling a delivery route through a company
+   PICTURE the route band with a moving cart, above the working screens
+   COLOUR sky field, white, deep ink, orange for the next action
+   TYPE Outfit + Inter
+   LAYOUT route and figures on top; workspace left, automation log right; stacked on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e9f2fb);--sky:light-dark(#4fb3e8,#14507a);--soft:light-dark(#e6f4fc,#12253b);--mut:light-dark(#4b5f77,#a5b9ce);--line:light-dark(#c5dcec,#2b435e);--act:#ff7a1a;--card:light-dark(#fff,#0f1e31);--onsky:light-dark(#10223a,#fff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button.go{background:var(--act);border-color:var(--act);color:#10223a}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wrap{max-width:1180px;margin:auto;padding:0 max(16px,3vw)}.mut{color:var(--mut)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--sky);color:var(--onsky);padding:20px 0 0}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center}
+h1{font-size:clamp(30px,4.5vw,44px)}header p{font-size:16px}
+.road{position:relative;margin-top:18px;height:118px}
+.road::before{content:"";position:absolute;left:0;right:0;top:62px;height:16px;border-radius:8px;background:#10223a}
+.road::after{content:"";position:absolute;left:8px;right:8px;top:69px;border-top:2px dashed #fff}
+.cart{position:absolute;top:6px;width:84px;margin-left:-42px;transition:left 1s ease-in-out;z-index:1}
+.stops{position:absolute;inset:84px 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:14px}
+.stops .on{font-weight:600;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.kpi{background:var(--ink);color:var(--bg);padding:12px 0}
+.kpi dl{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.kpi dt{font-size:14px}.kpi dd{margin:0;font:600 clamp(18px,2.4vw,26px)/1.2 Outfit,sans-serif;white-space:nowrap}
+@media(max-width:600px){.stops span{visibility:hidden;white-space:nowrap}.stops .on{visibility:visible;width:max-content;justify-self:center}.kpi dl{grid-template-columns:1fr 1fr}}
+</style>
+<header><div class="wrap">
+<div class="top"><div><p><a href="game.html" style="color:inherit;display:inline-block;padding:8px 0">← All departments</a></p><h1>Sales: win and deliver an order</h1></div>
+<div class="row"><button id="xr" aria-pressed="false">X-Ray: see the code</button><button id="rs">Restart</button></div></div>
+<div class="road" aria-hidden="true"><svg class="cart" id="cart" viewBox="0 0 84 70"><path d="M14 10h44l10 26H14z" fill="#fff"/><path d="M34 14h21l7 20H34z" fill="#bfe4f7"/><path d="M8 34h66q6 0 6 8v12H6V38q0-4 2-4z" fill="#ff7a1a"/><path d="M6 47h74v7H6z" fill="#d45c06"/><path d="M10 6h52v6H10z" fill="#10223a"/><path d="M14 10h4v26h-4z" fill="#10223a"/><circle cx="22" cy="56" r="11" fill="#10223a"/><circle cx="22" cy="56" r="5" fill="#fff"/><circle cx="65" cy="56" r="11" fill="#10223a"/><circle cx="65" cy="56" r="5" fill="#fff"/><path d="M76 39h5v6h-5z" fill="#fff3b0"/></svg>
+<div class="stops" id="stops"></div></div></div>
+<div class="kpi"><dl class="wrap"><div><dt>Pipeline</dt><dd id="k1"></dd></div><div><dt>Revenue</dt><dd id="k2"></dd></div><div><dt>Scooters in stock</dt><dd id="k3"></dd></div><div><dt>Automations run</dt><dd id="k4"></dd></div></dl></div>
+</header>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;padding-top:26px!important;padding-bottom:36px!important}
+h2{font-size:30px;margin-bottom:6px}h3{font-size:20px}
+.panel{margin:18px 0;padding:20px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+aside{background:var(--soft);border-radius:14px;padding:20px;align-self:start}
+#log{list-style:none;margin:12px 0 0;padding:0}#log li{padding:10px 0;border-top:1px solid var(--line);font-size:15px}#log b{display:block}#log li.new{animation:pop .5s}
+@keyframes pop{from{transform:translateX(24px);opacity:0}}
+.msg{max-width:34em;padding:10px 14px;border-radius:14px;background:var(--soft);margin:8px 0;width:fit-content}.msg.me{margin-left:auto;background:#cdeedd;color:#10223a}
+.bill{width:100%;border-collapse:collapse;margin-top:14px}.bill td{padding:8px 0;border-top:1px solid var(--line)}.bill td+td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.bill .t td{font:600 22px Outfit,sans-serif}
+label.f{display:block;margin-top:12px;font-weight:600}input[type=range]{width:100%;height:44px;accent-color:var(--act)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.opts button{text-align:left;padding:14px}.opts small{display:block;font-size:14px;font-weight:400}
+.chk{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.chk:first-child{border:0}.chk button{white-space:nowrap}
+.warn{margin-top:14px;padding:12px 14px;border-radius:10px;background:#ffe2cc;color:#10223a}
+.phone{width:min(300px,100%);margin:auto;border:10px solid #10223a;border-radius:34px;padding:22px 18px;background:var(--bg);color:var(--ink)}.phone button{width:100%;margin-top:12px}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px}.score b{display:block;font:600 30px/1.2 Outfit,sans-serif}
+#xray{background:#10223a;color:#e9f2fb;padding:28px 0}#xray dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 18px;margin:14px 0}#xray dt{font-weight:600}#xray dd{margin:0}
+pre{margin:0;overflow-x:auto;background:#081220;border-radius:12px;padding:18px;font:14px/1.6 ui-monospace,Consolas,monospace}
+footer{padding:26px 0 34px;border-top:1px solid var(--line)}footer p+p{margin-top:8px}
+@media(max-width:640px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="xray" hidden><div class="wrap"><h2 id="xt"></h2><dl><dt>When</dt><dd id="xw"></dd><dt>Then</dt><dd id="xd"></dd></dl><pre tabindex="0"><code id="xc"></code></pre></div></section>
+<main class="wrap"><section id="work" aria-live="polite"></section>
+<aside><h3>What the system just did</h3><ul id="log"></ul></aside></main>
+<footer class="wrap"><p><b>Want this for your business?</b> Message Younus where you found this link.</p><p class="mut">This is a simulation, not a live Odoo system. Nova Trading, its people and all figures are fictional. The code is a shortened sample for Odoo 18. Not affiliated with Odoo S.A.</p></footer>
+<script>
+{
+const $=id=>document.getElementById(id),PRICE=9500,LIMIT=10000,sar=n=>'SAR '+Math.round(n).toLocaleString('en-US');
+const names=['Message','Lead','Quotation','Purchase','Inspection','Delivery','Results'];
+const fresh=()=>({s:0,q:3,d:0,ok:false,vendor:null,po:0,days:0,late:false,chk:[1,1,0,1,1],tried:false,trip:0,rate:'',log:[],miss:true});
+let S=fresh(),seen=0;
+const net=()=>S.q*PRICE*(1-S.d/100),short=()=>Math.max(0,S.q-2);
+const fire=(a,b)=>S.log.push([a,b]);
+const checks=['Brakes tested','Battery fully charged','Tyre pressure correct','Lights working','Documents included'];
+const X=[
+['A repeat customer never becomes two leads','A lead is created','Search for an open lead with the same phone. If one exists, note it and archive the copy.',`class CrmLead(models.Model):
+    _inherit = "crm.lead"
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        leads = super().create(vals_list)
+        for lead in leads.filtered("phone"):
+            older = self.search([
+                ("id", "!=", lead.id),
+                ("phone", "=", lead.phone),
+                ("stage_id.is_won", "=", False),
+            ], limit=1)
+            if older:
+                lead.message_post(body=_("Duplicate of %s", older.name))
+                lead.active = False
+        return leads`],
+['A missed call always gets a call back','A call changes to missed','Schedule a call-back activity for the salesperson.',`class VoipCall(models.Model):
+    _inherit = "voip.call"
+
+    def write(self, vals):
+        res = super().write(vals)
+        if vals.get("state") == "missed":
+            for call in self.filtered("partner_id"):
+                call.partner_id.activity_schedule(
+                    "mail.mail_activity_data_call",
+                    summary=_("Call back"),
+                    user_id=call.user_id.id,
+                )
+        return res`],
+['Big discounts need a manager','Someone confirms an order','If any line is discounted above 15%, only a sales manager may continue.',`class SaleOrder(models.Model):
+    _inherit = "sale.order"
+
+    def action_confirm(self):
+        manager = self.env.user.has_group("sales_team.group_sale_manager")
+        for order in self:
+            if not manager and any(l.discount > 15 for l in order.order_line):
+                raise UserError(_("Discounts above 15% need a manager."))
+        return super().action_confirm()`],
+['Small purchases approve themselves','A purchase order waits for approval','Below SAR 10,000, approve it at once. Above, leave it for the manager.',`LIMIT = 10000
+
+class PurchaseOrder(models.Model):
+    _inherit = "purchase.order"
+
+    def button_confirm(self):
+        res = super().button_confirm()
+        small = self.filtered(
+            lambda o: o.state == "to approve" and o.amount_total < LIMIT
+        )
+        small.button_approve(force=True)
+        return res`],
+['A faulty scooter cannot pass inspection','An inspector presses Pass','Block it while any required point is marked No.',`class QualityCheck(models.Model):
+    _inherit = "quality.check"
+
+    point_ids = fields.One2many("demo.inspection.point", "check_id")
+
+    def do_pass(self):
+        for check in self:
+            failed = check.point_ids.filtered(
+                lambda p: p.required and p.answer == "no"
+            )
+            if failed:
+                raise UserError(_("Fix first: %s", ", ".join(failed.mapped("name"))))
+        return super().do_pass()`],
+['Delivery time is recorded, not typed','A delivery is completed','Save the exact time it was done.',`class StockPicking(models.Model):
+    _inherit = "stock.picking"
+
+    delivered_on = fields.Datetime(readonly=True, copy=False)
+
+    def _action_done(self):
+        res = super()._action_done()
+        done = self.filtered(
+            lambda p: p.picking_type_code == "outgoing" and p.state == "done"
+        )
+        done.delivered_on = fields.Datetime.now()
+        return res`],
+['Every rating reaches the dashboard','The customer picks a rating','Check the choice, confirm the ticket is theirs, and store it.',`class TicketRating(http.Controller):
+
+    @http.route("/demo/rate", type="json", auth="user")
+    def rate(self, ticket_id, score):
+        if score not in ("happy", "okay", "unhappy"):
+            raise ValidationError(_("Unknown rating"))
+        ticket = request.env["helpdesk.ticket"].search([
+            ("id", "=", ticket_id),
+            ("partner_id", "=", request.env.user.partner_id.id),
+        ], limit=1)
+        if not ticket:
+            raise AccessError(_("Not your ticket"))
+        ticket.sudo().x_rating = score
+        return {"saved": True}`]];
+const btn=(a,t,go,p)=>`<button data-a="${a}" ${go?'class="go"':''} ${p===undefined?'':`aria-pressed="${p}"`}>${t}</button>`;
+const bill=()=>`<table class="bill"><tr><td>${S.q} × electric scooter</td><td>${sar(S.q*PRICE)}</td></tr><tr><td>Discount ${S.d}%</td><td>−${sar(S.q*PRICE*S.d/100)}</td></tr><tr><td>VAT 15%</td><td>${sar(net()*.15)}</td></tr><tr class="t"><td>Total</td><td>${sar(net()*1.15)}</td></tr></table>${S.d>15&&!S.ok?'<div class="warn">Discounts above 15% need a manager.</div>':''}`;
+const qBtn=()=>S.d>15&&!S.ok?btn('mgr','Approve as manager',1):btn('send','Send by WhatsApp and confirm',1);
+const V=[
+()=>`<h2>A customer just messaged you</h2><p class="mut">Nova Trading sells electric scooters. Choose your reply.</p><div class="panel"><b>Layla, Palm Resort</b><p class="msg">Hi! We need 3 electric scooters for our guests. Can you send a price?</p></div><div class="row">${btn('r1','Of course, preparing it now',1)}${btn('r2','Can I call you first?')}</div>`,
+()=>`<h2>The message became a lead</h2><p class="mut">No typing needed. But Layla just called and nobody answered.</p><div class="panel"><h3>Palm Resort: 3 electric scooters</h3><table class="bill"><tr><td>Expected revenue</td><td>${sar(3*PRICE)}</td></tr><tr><td>Source</td><td>WhatsApp</td></tr><tr><td>Next activity</td><td>Call back Layla</td></tr></table></div><div class="row">${btn('call','Call Layla back',1)}${btn('skip','Skip the call')}</div>`,
+()=>`<h2>Make the quotation</h2><p class="mut">Move the sliders. Try a discount above 15%.</p><div class="panel"><label class="f" for="q">Scooters: <span id="qv">${S.q}</span></label><input id="q" type="range" min="1" max="6" value="${S.q}"><label class="f" for="d">Discount: <span id="dv">${S.d}</span>%</label><input id="d" type="range" min="0" max="25" value="${S.d}"><div id="bill">${bill()}</div></div><div class="row" id="qb">${qBtn()}</div>`,
+()=>short()?`<h2>You sold ${S.q}, but only have 2</h2><p class="mut">Buy ${short()} more. Orders below ${sar(LIMIT)} approve themselves.</p><div class="panel"><div class="opts"><button data-a="v1" aria-pressed="${S.vendor==='Local'}">Local vendor<small>${sar(short()*7000)}, arrives in 21 days</small></button><button data-a="v2" aria-pressed="${S.vendor==='Overseas'}">Overseas vendor<small>${sar(short()*5800)}, arrives in 45 days</small></button></div>${S.vendor&&S.po>=LIMIT?`<div class="warn">${sar(S.po)} is not below the limit. A manager must approve.</div>`:''}</div>${S.vendor?btn('buy',S.po>=LIMIT?'Approve as manager':'Place the order',1):'<p>Pick a vendor.</p>'}`:`<h2>You have enough stock</h2><p class="mut">The stock is in the warehouse, so there is nothing to buy.</p><div class="panel"><p>${S.q} of 2 scooters reserved for Palm Resort.</p></div>${btn('buy','Prepare the delivery',1)}`,
+()=>`<h2>Inspect before delivery</h2><p class="mut">One point is marked No. Try to pass it anyway.</p><div class="panel">${checks.map((c,i)=>`<div class="chk"><span>${c}</span>${btn('c'+i,S.chk[i]?'Yes':'No, fix it',!S.chk[i])}</div>`).join('')}${S.tried&&S.chk.includes(0)?`<div class="warn">Blocked. Fix first: ${checks.filter((c,i)=>!S.chk[i]).join(', ')}.</div>`:''}</div>${btn('pass','Pass inspection',1)}`,
+()=>`<h2>You are the driver now</h2><p class="mut">This is the driver's phone screen.</p><div class="panel"><div class="phone"><h3>Palm Resort</h3><p class="mut">${S.q} electric scooter${S.q>1?'s':''}</p><p style="margin-top:12px">${['Ready to leave','On the way','Arrived at customer'][S.trip]}</p>${btn('trip',['Start trip','I have arrived','Customer signed'][S.trip],1)}</div></div>`,
+()=>{const cost=Math.min(S.q,2)*6500+S.po;return `<h2>Order complete. Here is your result</h2><p class="mut">Every figure comes from the choices you made.</p><div class="panel"><div class="score"><div><b>${sar(net())}</b>Revenue before VAT</div><div><b>${sar(net()-cost)}</b>Profit</div><div><b>${S.days} days</b>Wait for stock</div><div><b>${S.log.length}</b>Automations run</div></div></div>${S.rate?`<p><b>Layla's rating: ${S.rate}.</b> It was sent to the service dashboard.</p>`:`<p style="margin-bottom:10px"><b>As the customer, rate the service:</b></p><div class="row">${['Happy','Okay','Unhappy'].map(r=>btn('rate'+r,r)).join('')}</div>`}<div class="row" style="margin-top:18px">${btn('again','Play again',1)}${btn('xray','See the code')}</div>`}];
+const kpis=()=>{$('k1').textContent=sar(S.s===0||S.s>2?0:S.s===1?3*PRICE:net());$('k2').textContent=sar(S.s>2?net():0);$('k3').textContent=S.s>5?0:S.s>3?S.q>2?S.q:2:2;if(S.s>5)$('k3').textContent=Math.max(0,2-S.q);$('k4').textContent=S.log.length};
+const draw=()=>{if(S.s===6)try{localStorage.setItem('nova-sales',JSON.stringify({rev:net(),autos:S.log.length}))}catch(e){}
+ $('work').innerHTML=V[S.s]();kpis();
+ $('cart').style.left=`max(42px,min(100% - 42px,${(S.s+.5)/7*100}%))`;
+ $('stops').innerHTML=names.map((n,i)=>`<span class="${i===S.s?'on':''}">${n}</span>`).join('');
+ $('log').innerHTML=S.log.length?S.log.map((l,i)=>`<li class="${i>=seen?'new':''}"><b>${l[0]}</b>${l[1]}</li>`).reverse().join(''):'<li>Nothing yet. Reply to the customer and watch this list.</li>';seen=S.log.length;
+ const x=X[S.s];$('xt').textContent=x[0];$('xw').textContent=x[1];$('xd').textContent=x[2];$('xc').textContent=x[3]};
+const xray=()=>{const on=$('xray').hidden;$('xray').hidden=!on;$('xr').setAttribute('aria-pressed',on);$('xr').textContent=on?'Close X-Ray':'X-Ray: see the code';if(on)$('xray').scrollIntoView({block:'nearest'})};
+const reset=()=>{S=fresh();seen=0;draw();scrollTo(0,0)};
+const A={
+ r1(){fire('Lead created','From the WhatsApp message, with phone and name filled in.');fire('Duplicate check passed','No open lead has this phone number.');fire('Campaign set','Tagged with this month\'s WhatsApp campaign.');fire('Call-back scheduled','A missed call created a task for sales.');S.s=1},
+ call(){fire('Call logged','The call was saved on the lead.');fire('Lead qualified','Moved to the quotation stage.');S.s=2},
+ skip(){fire('Overdue call-back escalated','The sales manager was told about the skipped call.');S.s=2},
+ mgr(){S.ok=true;fire('Discount approved',`${S.d}% was approved by the manager.`)},
+ send(){fire('Quotation marked as sent','Sending it by WhatsApp changed the status.');fire('Expected revenue updated',`The lead now shows ${sar(net())}.`);S.s=3},
+ v1(){S.vendor='Local';S.po=short()*7000;S.days=21},v2(){S.vendor='Overseas';S.po=short()*5800;S.days=45},
+ buy(){if(short()){fire(S.po<LIMIT?'Purchase auto-approved':'Manager approval recorded',`${sar(S.po)} from the ${S.vendor.toLowerCase()} vendor.`);fire('Arrival date set',`${S.vendor} orders get ${S.days} days.`);fire('Finance notified','The team can see the confirmed order.')}else fire('Stock reserved',`${S.q} in the warehouse.`);S.s=4},
+ pass(){if(S.chk.includes(0)){if(!S.tried)fire('Inspection blocked','A required point is marked No.');S.tried=true}else{fire('Inspection passed','The scooters are cleared for delivery.');S.s=5}},
+ trip(){if(S.trip<2){S.trip++;if(S.trip===1)fire('Customer notified','Layla was told the driver is on the way.')}else{fire('Delivery time recorded','Saved when the customer signed.');fire('Invoice prepared',`${sar(net()*1.15)} including VAT.`);S.s=6}},
+ again:reset,xray};
+A.r2=A.r1;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,s=S.s;
+ if(a==='again'||a==='xray')return A[a]();
+ if(/^c\d$/.test(a))S.chk[a[1]]=1;else if(a.startsWith('rate')){S.rate=a.slice(4);fire('Rating saved',S.rate+' was added to the dashboard.')}else A[a]();
+ draw();if(S.s!==s&&$('xray').hidden)$('work').scrollIntoView({block:'nearest'})});
+document.addEventListener('input',e=>{const t=e.target;if(t.id!=='q'&&t.id!=='d')return;S[t.id]=+t.value;S.ok=false;$(t.id+'v').textContent=t.value;$('bill').innerHTML=bill();$('qb').innerHTML=qBtn();kpis()});
+$('xr').onclick=xray;$('rs').onclick=reset;
+window.claude?.hot?.snapshot?.(()=>S);
+const start=d=>{if(d&&d.log)S=d;seen=S.log.length;draw()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script></body></html>
